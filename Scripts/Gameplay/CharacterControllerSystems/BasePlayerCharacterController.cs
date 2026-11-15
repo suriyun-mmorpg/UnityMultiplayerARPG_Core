@@ -517,17 +517,17 @@ namespace MultiplayerARPG
 
         public bool CanActivate(IActivatableEntity entity)
         {
-            return CanActivateFromCurrentSeat() && !entity.IsNull() && GameplayUtils.IsTargetInDistance(EntityTransform.position, entity.EntityTransform, entity.GetActivatableDistance()) && entity.CanActivate();
+            return CanActivateFromCurrentSeat() && !entity.IsNull() && GameplayUtils.IsTargetInDistance(EntityTransform.position, entity.EntityTransform, entity.GetActivatableDistance()) && PlayingCharacterEntity.HasLineOfSightToActivatable(entity) && entity.CanActivate();
         }
 
         public bool CanHoldActivate(IHoldActivatableEntity entity)
         {
-            return CanActivateFromCurrentSeat() && !entity.IsNull() && GameplayUtils.IsTargetInDistance(EntityTransform.position, entity.EntityTransform, entity.GetActivatableDistance()) && entity.CanHoldActivate();
+            return CanActivateFromCurrentSeat() && !entity.IsNull() && GameplayUtils.IsTargetInDistance(EntityTransform.position, entity.EntityTransform, entity.GetActivatableDistance()) && PlayingCharacterEntity.HasLineOfSightToActivatable(entity) && entity.CanHoldActivate();
         }
 
         public bool CanPickupActivate(IPickupActivatableEntity entity)
         {
-            return PlayingCharacterEntity != null && PlayingCharacterEntity.CanPickup() && !entity.IsNull() && GameplayUtils.IsTargetInDistance(EntityTransform.position, entity.EntityTransform, entity.GetActivatableDistance()) && entity.CanPickupActivate();
+            return PlayingCharacterEntity != null && PlayingCharacterEntity.CanPickup() && !entity.IsNull() && GameplayUtils.IsTargetInDistance(EntityTransform.position, entity.EntityTransform, entity.GetActivatableDistance()) && PlayingCharacterEntity.HasLineOfSightToActivatable(entity) && entity.CanPickupActivate();
         }
 
         public virtual bool ShouldShowActivateButtons()
