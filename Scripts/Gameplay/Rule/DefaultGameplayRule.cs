@@ -1034,31 +1034,10 @@ namespace MultiplayerARPG
             BaseGameEntity interactingEntity;
             if (!character.Manager.Assets.TryGetSpawnedObject(objectId, out interactingEntity))
                 return false;
-            // This function will sort: near to far, so loop from 0
-            Vector3 interactPosition = character.EntityTransform.position;
-            Vector3 characterPosition = character.EntityTransform.position;
-            Vector3 offsetVector = characterPosition - interactPosition;
-            float dist = offsetVector.magnitude;
-            Vector3 dir = offsetVector.normalized;
-            // Find that the entity is behind the wall or not
-            int count = character.FindPhysicFunctions.Raycast(interactPosition, dir, dist, GameInstance.Singleton.buildingLayer.Mask, QueryTriggerInteraction.Ignore);
-            IGameEntity gameEntity;
-            for (int i = 0; i < count; ++i)
-            {
-                gameEntity = character.FindPhysicFunctions.GetRaycastObject(i).GetComponent<IGameEntity>();
-                if (gameEntity.IsNull()) continue;
-                if (gameEntity.GetObjectId() == objectId)
-                {
-                    // It's target entity, so interact it
-                    return true;
-                }
-                if (gameEntity.Entity is BuildingEntity)
-                {
-                    // Cannot interact object behind the wall
-                    return false;
-                }
-            }
-            // Not hit anything, assume that it can interact
+            // Cannot interact through walls. Uses the same line-of-sight rule as activating and as the server's
+            // IsGameEntityInDistance, so this client-side check is never stricter than those
+            if (interactingEntity is IBaseActivatableEntity activatableEntity)
+                return character.HasLineOfSightToActivatable(activatableEntity);
             return true;
         }
 
