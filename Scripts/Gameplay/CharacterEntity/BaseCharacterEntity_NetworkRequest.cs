@@ -58,12 +58,12 @@ namespace MultiplayerARPG
                     droppingItem = EquipItems[index];
                     break;
                 case InventoryType.EquipWeaponRight:
-                    if (index >= SelectableWeaponSets.Count || !CanUnEquipItem())
+                    if (equipSlotIndex >= SelectableWeaponSets.Count || !CanUnEquipItem())
                         return false;
                     droppingItem = SelectableWeaponSets[equipSlotIndex].rightHand;
                     break;
                 case InventoryType.EquipWeaponLeft:
-                    if (index >= SelectableWeaponSets.Count || !CanUnEquipItem())
+                    if (equipSlotIndex >= SelectableWeaponSets.Count || !CanUnEquipItem())
                         return false;
                     droppingItem = SelectableWeaponSets[equipSlotIndex].leftHand;
                     break;
