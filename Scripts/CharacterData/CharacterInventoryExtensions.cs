@@ -32,7 +32,8 @@ namespace MultiplayerARPG
                     }
                     break;
                 default:
-                    if (storageItems[storageItemIndex].IsEmptySlot())
+                    // The slot is what the client sent
+                    if (storageItemIndex < 0 || storageItemIndex >= storageItems.Count || storageItems[storageItemIndex].IsEmptySlot())
                     {
                         gameMessage = UITextKeys.UI_ERROR_INVALID_ITEM_INDEX;
                         GameInstance.ServerLogHandlers.LogMoveItemFromStorage(playerCharacter, storageId, storageIsLimitWeight, storageWeightLimit, storageIsLimitSlot, storageSlotLimit, storageItems, storageItemIndex, storageItemAmount, inventoryType, inventoryItemIndex, equipSlotIndexOrWeaponSet, false, gameMessage);
@@ -297,7 +298,7 @@ namespace MultiplayerARPG
             byte equipSlotIndexOrWeaponSet,
             out UITextKeys gameMessage)
         {
-            if (storageItemIndex >= storageItems.Count)
+            if (storageItemIndex < 0 || storageItemIndex >= storageItems.Count)
             {
                 gameMessage = UITextKeys.UI_ERROR_INVALID_ITEM_INDEX;
                 return false;
