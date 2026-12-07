@@ -1,6 +1,7 @@
 using LiteNetLibManager;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 namespace MultiplayerARPG
 {
@@ -8,7 +9,7 @@ namespace MultiplayerARPG
     {
         public const int MAX_VALIDATE_QUEUE_SIZE = 16;
 
-        public float hitValidationBuffer = 2f;
+        [FormerlySerializedAs("hitValidationBuffer")]
         [Tooltip("Extra reach allowed on top of the damage info's max hit distance (lag).")]
         public float hitRangeBuffer = 8f;
         protected GameObject _hitBoxObject;
@@ -136,7 +137,7 @@ namespace MultiplayerARPG
                 // Range check from the server-side attacker position at fire time, so movement during flight does not matter. HitOrigin is client-supplied, bounded by the hit box test in IsHit
                 float maxHitDistance = hitValidateData.DamageInfo.GetMaxHitDistance();
                 float hitBoxMaxExtents = Mathf.Max(hitBox.Bounds.extents.x, hitBox.Bounds.extents.y, hitBox.Bounds.extents.z);
-                if (Vector3.Distance(hitValidateData.AttackerPosition, hitData.HitOrigin) > maxHitDistance + hitBoxMaxExtents + hitValidationBuffer + hitRangeBuffer)
+                if (Vector3.Distance(hitValidateData.AttackerPosition, hitData.HitOrigin) > maxHitDistance + hitBoxMaxExtents + hitRangeBuffer)
                     return false;
             }
             if (!hitValidateData.DamageInfo?.IsHitValid(hitValidateData, hitData, hitBox) ?? false)
@@ -175,7 +176,7 @@ namespace MultiplayerARPG
             _hitBoxTransform.rotation = transformHistory.Rotation;
             Vector3 alignedHitPoint = _hitBoxTransform.InverseTransformPoint(hitData.HitOrigin);
             float maxExtents = Mathf.Max(transformHistory.Bounds.extents.x, transformHistory.Bounds.extents.y, transformHistory.Bounds.extents.z);
-            return Vector3.Distance(Vector3.zero, alignedHitPoint) <= maxExtents + hitValidationBuffer;
+            return Vector3.Distance(Vector3.zero, alignedHitPoint) <= maxExtents + hitRangeBuffer;
         }
 
         public void ClearData()
