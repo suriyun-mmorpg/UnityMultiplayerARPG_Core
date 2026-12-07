@@ -32,6 +32,11 @@ namespace MultiplayerARPG
         /// </summary>
         public float unmuteDuration = 10;
         private ConcurrentDictionary<string, ChatStats> _characterChatStats = new ConcurrentDictionary<string, ChatStats>();
+        /// <summary>
+        /// How often the stats of characters which have gone quiet are removed, in seconds
+        /// </summary>
+        public const float CleanChatStatsInterval = 60f;
+        private float _lastCleanChatStatsTime;
         public LiteNetLibManager.LiteNetLibManager Manager { get; private set; }
 
         private void Awake()
@@ -152,6 +157,24 @@ namespace MultiplayerARPG
                     chatStats.muteCount = 0;
                 chatStats.lastChatTime = Time.unscaledTime;
                 _characterChatStats[message.senderId] = chatStats;
+            }
+            if (Time.unscaledTime - _lastCleanChatStatsTime >= CleanChatStatsInterval)
+                CleanChatStats(Time.unscaledTime);
+        }
+
+        /// <summary>
+        /// Removes the stats of the characters which neither chatted nor were muted for so long that their stats
+        /// say nothing anymore: the next message would be allowed and would start them from nothing anyway.
+        /// They would otherwise stay for every character which ever chatted here, until the server stops
+        /// </summary>
+        public void CleanChatStats(float time)
+        {
+            _lastCleanChatStatsTime = time;
+            float keepDuration = Mathf.Max(chatDelay, unmuteDuration * 60f);
+            foreach (KeyValuePair<string, ChatStats> entry in _characterChatStats)
+            {
+                if (time - entry.Value.lastChatTime >= keepDuration && time - entry.Value.lastMuteTime >= keepDuration)
+                    _characterChatStats.TryRemove(entry.Key, out _);
             }
         }
 
