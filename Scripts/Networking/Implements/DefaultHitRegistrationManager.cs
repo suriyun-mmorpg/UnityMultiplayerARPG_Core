@@ -32,17 +32,36 @@ namespace MultiplayerARPG
                 Destroy(_hitBoxObject);
         }
 
-        private void AppendValidatingData(uint objectId, string id, HitValidateData hitValidateData)
+        private void AppendValidatingData(BaseGameEntity attacker, string id, HitValidateData hitValidateData)
         {
+            uint objectId = attacker.ObjectId;
             Queue<string> removingQueue;
             if (!s_removingQueues.TryGetValue(objectId, out removingQueue))
+            {
                 s_removingQueues[objectId] = removingQueue = new Queue<string>();
+                // Object IDs are not reused, so nothing else ever removes a despawned attacker's data
+                attacker.onNetworkDestroy -= OnAttackerNetworkDestroy;
+                attacker.onNetworkDestroy += OnAttackerNetworkDestroy;
+            }
             while (removingQueue.Count >= MAX_VALIDATE_QUEUE_SIZE)
             {
                 s_validatingHits.Remove(removingQueue.Dequeue());
             }
             removingQueue.Enqueue(id);
             s_validatingHits[id] = hitValidateData;
+        }
+
+        private static void OnAttackerNetworkDestroy(BaseGameEntity attacker, byte reasons)
+        {
+            attacker.onNetworkDestroy -= OnAttackerNetworkDestroy;
+            uint objectId = attacker.ObjectId;
+            if (!s_removingQueues.TryGetValue(objectId, out Queue<string> removingQueue))
+                return;
+            foreach (string id in removingQueue)
+            {
+                s_validatingHits.Remove(id);
+            }
+            s_removingQueues.Remove(objectId);
         }
 
         public HitValidateData GetHitValidateData(BaseGameEntity attacker, int simulateSeed)
@@ -81,7 +100,7 @@ namespace MultiplayerARPG
             else
             {
                 // Addpend new data
-                AppendValidatingData(attacker.ObjectId, id, hitValidateData);
+                AppendValidatingData(attacker, id, hitValidateData);
             }
         }
 
@@ -181,6 +200,11 @@ namespace MultiplayerARPG
 
         public void ClearData()
         {
+            foreach (HitValidateData hitValidateData in s_validatingHits.Values)
+            {
+                if (hitValidateData.Attacker != null)
+                    hitValidateData.Attacker.onNetworkDestroy -= OnAttackerNetworkDestroy;
+            }
             s_validatingHits.Clear();
             s_removingQueues.Clear();
             s_registeringHits.Clear();

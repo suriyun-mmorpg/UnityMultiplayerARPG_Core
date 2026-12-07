@@ -50,6 +50,19 @@ namespace MultiplayerARPG
             _queryQueue.Enqueue(resultList);
         }
 
+        /// <summary>
+        /// Every list a pass reserved goes back to the pool exactly once, here. The query jobs must be completed first.
+        /// </summary>
+        private void ReturnQueryingResultLists()
+        {
+            foreach (var resultList in _queryingPlayerSubscribings.Values)
+                ReturnResultList(resultList);
+            _queryingPlayerSubscribings.Clear();
+            foreach (var resultList in _queryingComponentSubscribings.Values)
+                ReturnResultList(resultList);
+            _queryingComponentSubscribings.Clear();
+        }
+
         public void DisposeResultLists()
         {
             foreach (var resultList in _queryingPlayerSubscribings)
@@ -90,12 +103,7 @@ namespace MultiplayerARPG
             _system = null;
             _isQuerying = false;
 
-            foreach (var resultList in _queryingPlayerSubscribings.Values)
-                ReturnResultList(resultList);
-            _queryingPlayerSubscribings.Clear();
-            foreach (var resultList in _queryingComponentSubscribings.Values)
-                ReturnResultList(resultList);
-            _queryingComponentSubscribings.Clear();
+            ReturnQueryingResultLists();
 
             _playerSubscribings.Clear();
             _activePlayerObjectIds.Clear();
@@ -197,9 +205,16 @@ namespace MultiplayerARPG
                 return;
             _updateCountDown = updateInterval;
 
+            // A pass is still waiting for LateUpdate (an immediate update in the same frame).
+            // Starting another would overwrite its result lists, and they would never be returned.
+            if (_isQuerying)
+                return;
+
             using (s_UpdateProfilerMarker.Auto())
             {
                 _system.ClearObjects();
+                // Lists an earlier pass still holds, because it threw before LateUpdate returned them
+                ReturnQueryingResultLists();
                 var players = Manager.GetPlayers();
                 while (players.MoveNext())
                 {
@@ -296,9 +311,7 @@ namespace MultiplayerARPG
                                 _playerSubscribings[contactedObjectId] = subscribings;
                             }
                         }
-                        ReturnResultList(queryResult);
                     }
-                    _queryingPlayerSubscribings.Clear();
 
                     foreach (var componentQueryKvp in _queryingComponentSubscribings)
                     {
@@ -312,9 +325,10 @@ namespace MultiplayerARPG
                                     component.AddSubscriber(foundPlayerObject.ObjectId);
                             }
                         }
-                        ReturnResultList(queryResult);
                     }
-                    _queryingComponentSubscribings.Clear();
+                    // Returned only after both loops: if one throws, the lists stay in the
+                    // dictionaries and the next pass returns them, never twice
+                    ReturnQueryingResultLists();
 
                     _activePlayerObjectIds.Clear();
                     var players = Manager.GetPlayers();

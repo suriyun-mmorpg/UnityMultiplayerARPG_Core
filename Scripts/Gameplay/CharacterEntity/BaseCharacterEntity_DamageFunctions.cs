@@ -251,12 +251,38 @@ namespace MultiplayerARPG
             }
             else
             {
+                // Only death and despawning clear the records, and each one holds its attacker, so a character
+                // which is hit but not killed would keep every attacker it ever had, long after they are gone
+                RemoveReceivedDamageRecordsOfDepartedAttackers();
                 receivedDamageRecord = new ReceivedDamageRecord();
                 receivedDamageRecord.Damage = damage;
             }
             receivedDamageRecord.Instigator = instigator;
             receivedDamageRecord.UpdatedTime = Time.unscaledTime;
             _receivedDamageRecords[instigator.Id] = receivedDamageRecord;
+        }
+
+        /// <summary>
+        /// Removes the records of attackers which are no longer in the game. They count for nothing: an attacker which
+        /// has left gets no reward, and a new one with the same ID starts a new record
+        /// </summary>
+        protected void RemoveReceivedDamageRecordsOfDepartedAttackers()
+        {
+            List<string> departedIds = null;
+            foreach (KeyValuePair<string, ReceivedDamageRecord> entry in _receivedDamageRecords)
+            {
+                if (entry.Value.Instigator != null && !entry.Value.Instigator.Entity.IsNull())
+                    continue;
+                if (departedIds == null)
+                    departedIds = new List<string>();
+                departedIds.Add(entry.Key);
+            }
+            if (departedIds == null)
+                return;
+            for (int i = 0; i < departedIds.Count; ++i)
+            {
+                _receivedDamageRecords.Remove(departedIds[i]);
+            }
         }
 
         public void GetReceivedDamageRecords(List<ReceivedDamageRecord> sortedReceivedDamageRecords)

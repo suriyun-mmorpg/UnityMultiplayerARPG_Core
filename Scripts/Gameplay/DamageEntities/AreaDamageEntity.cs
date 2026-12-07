@@ -138,6 +138,7 @@ namespace MultiplayerARPG
             _receivingDamageHitBoxes.Clear();
             if (onDestroy != null)
                 onDestroy.Invoke();
+            ForgetInstigator();
         }
 
         protected virtual void OnTriggerEnter(Collider other)

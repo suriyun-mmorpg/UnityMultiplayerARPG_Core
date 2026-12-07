@@ -429,8 +429,7 @@ namespace MultiplayerARPG.GameData.Model.Playables
                     return 0f;
 
                 // Destroy playing state
-                if (ActionLayerMixer.IsValid())
-                    ActionLayerMixer.Destroy();
+                RemoveFromMixer();
 
                 ActionLayerMixer = AnimationMixerPlayable.Create(behaviour.Graph, 1);
                 if (_layer >= behaviour.LayerMixer.GetInputCount())
@@ -522,10 +521,15 @@ namespace MultiplayerARPG.GameData.Model.Playables
                     _playingActionState = PlayingActionState.Stopping;
             }
 
+            /// <summary>
+            /// Destroys the action's mixer and the clip it plays. Destroying the mixer alone leaves its clip in the
+            /// graph, where nothing can reach it: one for every attack, skill, hit and pickup the character plays,
+            /// until the character itself is destroyed
+            /// </summary>
             public void RemoveFromMixer()
             {
                 if (ActionLayerMixer.IsValid())
-                    ActionLayerMixer.Destroy();
+                    ActionLayerMixer.GetGraph().DestroySubgraph(ActionLayerMixer);
             }
         }
 

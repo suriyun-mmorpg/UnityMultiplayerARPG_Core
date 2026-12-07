@@ -155,7 +155,18 @@ namespace MultiplayerARPG
         public override void OnPushBack()
         {
             StopFx();
+            ForgetInstigator();
             base.OnPushBack();
+        }
+
+        /// <summary>
+        /// Lets go of whoever launched this, when it goes back to the pool. It holds the attacker's entity, so an
+        /// instance waiting in the pool would keep the last character which used it, with everything that character
+        /// holds, long after it was destroyed. `Setup` gives it a new one when it is launched again
+        /// </summary>
+        protected void ForgetInstigator()
+        {
+            _instigator = EntityInfo.Empty;
         }
 
         public virtual void PlayFx()

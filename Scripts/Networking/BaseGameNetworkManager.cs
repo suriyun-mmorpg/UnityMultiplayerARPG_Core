@@ -269,6 +269,8 @@ namespace MultiplayerARPG
 
         public override void OnStartClient(LiteNetLibClient client)
         {
+            // Each stop cleans the client actions, the chat history's handler with them
+            UIChatHistory.Subscribe();
             SetClientHandlersRef();
             this.InvokeInstanceDevExtMethods("OnStartClient", client);
             foreach (BaseGameNetworkManagerComponent component in ManagerComponents)

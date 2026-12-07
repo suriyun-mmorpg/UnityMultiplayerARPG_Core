@@ -3,6 +3,7 @@ using LiteNetLib;
 using LiteNetLib.Utils;
 using LiteNetLibManager;
 using System.Collections.Concurrent;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace MultiplayerARPG
@@ -10,6 +11,16 @@ namespace MultiplayerARPG
     public partial class DefaultServerCharacterHandlers : MonoBehaviour, IServerCharacterHandlers
     {
         public static readonly ConcurrentDictionary<string, float> OnlineCharacterIds = new ConcurrentDictionary<string, float>();
+        /// <summary>
+        /// A character which was not online for this long is forgotten: when it was last online is then unknown,
+        /// as it is after the server restarted. In seconds
+        /// </summary>
+        public const float ForgetOnlineCharacterDuration = 24f * 60f * 60f;
+        /// <summary>
+        /// How often the characters to forget are looked for, in seconds
+        /// </summary>
+        public const float CleanOnlineCharactersInterval = 10f * 60f;
+        private static float s_lastCleanOnlineCharactersTime;
 
         public BaseGameNetworkManager Manager { get; private set; }
 
@@ -39,12 +50,30 @@ namespace MultiplayerARPG
         {
             if (string.IsNullOrEmpty(characterId))
                 return;
-            OnlineCharacterIds[characterId] = Time.unscaledTime;
+            float time = Time.unscaledTime;
+            OnlineCharacterIds[characterId] = time;
+            if (time - s_lastCleanOnlineCharactersTime >= CleanOnlineCharactersInterval)
+                CleanOnlineCharacters(time);
+        }
+
+        /// <summary>
+        /// Removes the characters which were not online for `ForgetOnlineCharacterDuration`. They would otherwise
+        /// stay for every character which was ever online, until the server stops
+        /// </summary>
+        public static void CleanOnlineCharacters(float time)
+        {
+            s_lastCleanOnlineCharactersTime = time;
+            foreach (KeyValuePair<string, float> entry in OnlineCharacterIds)
+            {
+                if (time - entry.Value >= ForgetOnlineCharacterDuration)
+                    OnlineCharacterIds.TryRemove(entry.Key, out _);
+            }
         }
 
         public void ClearOnlineCharacters()
         {
             OnlineCharacterIds.Clear();
+            s_lastCleanOnlineCharactersTime = 0f;
         }
 
         public async UniTask Respawn(int option, IPlayerCharacterData playerCharacter)
