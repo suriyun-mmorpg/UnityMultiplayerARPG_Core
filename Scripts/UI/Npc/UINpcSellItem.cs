@@ -75,10 +75,10 @@ namespace MultiplayerARPG
             }
 
             // It's how much NPC selling item to player, so use `buyItemPriceRate`
-            float sellPriceRate = 1f + GameInstance.PlayingCharacter.GetCaches().BuyItemPriceRate;
+            float sellPriceRate = GetSellPriceRate();
             if (uiTextSellPrice != null)
             {
-                int sellPrice = Mathf.CeilToInt(Data.sellPrice * sellPriceRate);
+                long sellPrice = GetBuyPrice(1);
                 uiTextSellPrice.text = ZString.Format(
                     LanguageManager.GetText(formatKeySellPrice),
                     sellPrice.ToString("N0"));
@@ -93,6 +93,19 @@ namespace MultiplayerARPG
                 GameDataHelpers.CombineCurrencies(Data.sellPrices, ref _tempPriceCurrencies, sellPriceRate);
                 uiSellPrices.Data = _tempPriceCurrencies;
             }
+        }
+
+        public float GetSellPriceRate()
+        {
+            return 1f + GameInstance.PlayingCharacter.GetCaches().BuyItemPriceRate;
+        }
+
+        /// <summary>
+        /// Gold needed to buy `amount` of this row, it is rounded the same way as the gameplay rule which charges it
+        /// </summary>
+        public long GetBuyPrice(int amount)
+        {
+            return (long)Mathf.CeilToInt(Data.SellPrice * GetSellPriceRate()) * amount;
         }
 
         public void OnClickBuy()
@@ -140,7 +153,7 @@ namespace MultiplayerARPG
                 return;
             }
             if (uiTextCalculatedSellPrice != null)
-                uiTextCalculatedSellPrice.text = (amount * Data.sellPrice).ToString("N0");
+                uiTextCalculatedSellPrice.text = GetBuyPrice(amount).ToString("N0");
         }
     }
 }

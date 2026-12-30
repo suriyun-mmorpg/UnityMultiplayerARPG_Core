@@ -87,7 +87,7 @@ namespace MultiplayerARPG
             foreach (CharacterItem item in itemList)
             {
                 if (item.IsEmptySlot()) continue;
-                result += item.GetItem().Weight * item.amount;
+                result += item.GetItem().GetStackWeight(item.amount);
             }
             return result;
         }

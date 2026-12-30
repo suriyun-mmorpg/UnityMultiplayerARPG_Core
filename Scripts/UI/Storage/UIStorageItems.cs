@@ -126,7 +126,7 @@ namespace MultiplayerARPG
             if (!characterItem.IsEmptySlot())
             {
                 // Increase total weight and used slots, if data is not empty slot
-                TotalWeight += characterItem.GetItem().Weight * characterItem.amount;
+                TotalWeight += characterItem.GetItem().GetStackWeight(characterItem.amount);
                 if (!characterItem.GetItem().NoSlotUsage)
                     UsedSlots++;
             }

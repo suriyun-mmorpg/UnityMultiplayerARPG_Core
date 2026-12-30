@@ -471,7 +471,7 @@ namespace MultiplayerARPG
             float rate = 1f + character.GetCaches().BuyItemPriceRate;
             totalSellPrice = 0;
             totalSellPrices = default;
-            long total = (long)Mathf.CeilToInt(sellItem.sellPrice * rate) * amount;
+            long total = (long)Mathf.CeilToInt(sellItem.SellPrice * rate) * amount;
             if (total < 0 || total > int.MaxValue)
                 return false;
             totalSellPrice = (int)total;

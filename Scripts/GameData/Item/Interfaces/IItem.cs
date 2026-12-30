@@ -18,9 +18,17 @@ namespace MultiplayerARPG
         /// </summary>
         int SellPrice { get; }
         /// <summary>
+        /// Default buy price when buy it from NPC
+        /// </summary>
+        int BuyPrice { get; }
+        /// <summary>
         /// Weight
         /// </summary>
         float Weight { get; }
+        /// <summary>
+        /// If this is `TRUE`, weight is for a whole stack, not for one unit
+        /// </summary>
+        bool WeightPerStack { get; }
         /// <summary>
         /// If this is `TRUE` it won't use slot
         /// </summary>

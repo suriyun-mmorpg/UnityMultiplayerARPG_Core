@@ -16,8 +16,15 @@ namespace MultiplayerARPG
         [Min(0)]
         protected int sellPrice = 0;
         [SerializeField]
+        [Min(0)]
+        [Tooltip("Default price in gold when buying it from an NPC. It is used by shop rows which have no price of their own.")]
+        protected int buyPrice = 0;
+        [SerializeField]
         [Min(0f)]
         protected float weight = 0f;
+        [SerializeField]
+        [Tooltip("The weight is for a whole stack: it is not multiplied by the stacked amount. If off, the weight is for one unit.")]
+        protected bool weightPerStack = false;
         [SerializeField]
         protected bool noSlotUsage = false;
         [SerializeField]
@@ -113,7 +120,21 @@ namespace MultiplayerARPG
 
         public int SellPrice { get => sellPrice; set => sellPrice = value; }
 
+        public int BuyPrice { get => buyPrice; set => buyPrice = value; }
+
         public float Weight { get => weight; set => weight = value; }
+
+        public bool WeightPerStack { get => weightPerStack; set => weightPerStack = value; }
+
+        /// <summary>
+        /// Weight of one stack holding `amount` units of this item.
+        /// </summary>
+        public float GetStackWeight(int amount)
+        {
+            if (amount <= 0)
+                return 0f;
+            return weightPerStack ? weight : weight * amount;
+        }
 
         public bool NoSlotUsage { get => noSlotUsage; set => noSlotUsage = value; }
 
