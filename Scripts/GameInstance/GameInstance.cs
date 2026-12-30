@@ -22,7 +22,7 @@ namespace MultiplayerARPG
     public enum InventorySystem
     {
         Simple,
-        LimitSlots,e
+        LimitSlots,
     }
 
     public enum CurrentPositionSaveMode
